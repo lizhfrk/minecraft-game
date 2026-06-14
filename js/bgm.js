@@ -37,7 +37,7 @@ var BGM = (function() {
 
   // ── 8 关音乐定义 ──
   var tracks = [
-    // 1. GRASSLAND — C大调 明快 tri 120bpm
+    // 1. FOREST — C大调 明快 tri 120bpm
     {
       bpm: 120, wave: 'triangle', filterFreq: 2800,
       melody: [64,67,72,67, 69,72,76,72, 71,69,67,64, 62,64,67,64],

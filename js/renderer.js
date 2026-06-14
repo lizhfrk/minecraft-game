@@ -25,6 +25,7 @@ var Renderer = (function() {
   function drawSky(stage) {
     let s1, s2;
     if (stage === 'grass')  { s1 = COL.grass_sky2; s2 = COL.grass_sky1; }
+    else if (stage === 'forest') { s1 = COL.forest_sky2; s2 = COL.forest_sky1; }
     else if (stage === 'cave') { s1 = COL.cave_sky2; s2 = COL.cave_sky1; }
     else if (stage === 'stronghold') { s1 = COL.stronghold_sky2; s2 = COL.stronghold_sky1; }
     else if (stage === 'end') { s1 = COL.end_sky2; s2 = COL.end_sky1; }
@@ -40,6 +41,7 @@ var Renderer = (function() {
 
   function drawBackground(stage) {
     if (stage === 'grass') drawGrassBg();
+    else if (stage === 'forest') drawForestBg();
     else if (stage === 'cave') drawCaveBg();
     else if (stage === 'stronghold') drawStrongholdBg();
     else if (stage === 'end') drawEndBg();
@@ -98,6 +100,149 @@ var Renderer = (function() {
     ctx.fillRect(0, CFG.HORIZON_Y, CFG.W, CFG.H - CFG.HORIZON_Y);
     drawPerspectiveGrid('rgba(0,0,0,0.08)', 'rgba(0,0,0,0.07)');
     drawClumps(COL.grass_g1);
+  }
+
+  // ── Forest 关卡（第一关 · 密林）──────────────────
+  function drawForestBg() {
+    // 顶部树冠（覆盖远处天空，营造林间阴影）
+    ctx.fillStyle = COL.forest_canopy1;
+    ctx.fillRect(0, 0, CFG.W, 38);
+    ctx.fillStyle = COL.forest_canopy2;
+    for (let cx = 0; cx < CFG.W; cx += 28) {
+      const wob = ((cx * 17) & 7);
+      ctx.fillRect(cx, 32 + wob, 32, 18);
+    }
+    // 阳光斜射光束（柔和半透明）
+    ctx.fillStyle = COL.forest_sunBeam;
+    for (let i = 0; i < 3; i++) {
+      const bx = ((cameraX * 0.2 + i * 240) | 0) % (CFG.W + 200) - 100;
+      ctx.beginPath();
+      ctx.moveTo(bx + 30, 40);
+      ctx.lineTo(bx + 70, 40);
+      ctx.lineTo(bx + 120, CFG.HORIZON_Y);
+      ctx.lineTo(bx - 20, CFG.HORIZON_Y);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 远处林线（暗绿剪影）
+    const off1 = (-cameraX * 0.22) % 200;
+    ctx.fillStyle = COL.forest_mtnN;
+    for (let x = off1 - 200; x < CFG.W + 200; x += 200) {
+      forestLine(x, CFG.HORIZON_Y, 200, 70);
+    }
+    // 中景树冠
+    const off2 = (-cameraX * 0.40) % 140;
+    ctx.fillStyle = COL.forest_mtnF;
+    for (let x = off2 - 140; x < CFG.W + 140; x += 140) {
+      forestLine(x, CFG.HORIZON_Y, 140, 50);
+    }
+
+    // 中景大树（粗树干+多层叶团）
+    const off3 = (-cameraX * 0.62) % 130;
+    for (let x = off3 - 130; x < CFG.W + 130; x += 130) {
+      bigTree(x + 30, CFG.HORIZON_Y - 2, 1.0);
+    }
+    // 远一点的细树（叠加层次）
+    const off4 = (-cameraX * 0.50) % 96;
+    for (let x = off4 - 96; x < CFG.W + 96; x += 96) {
+      bigTree(x + 12, CFG.HORIZON_Y - 6, 0.72);
+    }
+
+    // 浮空雾气覆盖远处，让画面有空间感
+    ctx.fillStyle = COL.forest_fog;
+    ctx.fillRect(0, CFG.HORIZON_Y - 22, CFG.W, 28);
+
+    drawForestGround();
+  }
+
+  function forestLine(x, baseY, w, h) {
+    // 起伏的林线（不像山那样尖锐）
+    ctx.beginPath();
+    ctx.moveTo(x, baseY);
+    let prevH = h * 0.4;
+    for (let i = 0; i <= 8; i++) {
+      const t = i / 8;
+      const hh = h * (0.45 + 0.55 * Math.abs(Math.sin(i * 1.3 + x * 0.013)));
+      ctx.lineTo(x + w * t, baseY - hh);
+      prevH = hh;
+    }
+    ctx.lineTo(x + w, baseY);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function bigTree(x, baseY, scale) {
+    const trunkW = 8 * scale;
+    const trunkH = 30 * scale;
+    const leafR = 22 * scale;
+    // 树干
+    ctx.fillStyle = COL.forest_trunkDk;
+    ctx.fillRect(x - trunkW / 2, baseY - trunkH, trunkW, trunkH);
+    ctx.fillStyle = COL.forest_trunk;
+    ctx.fillRect(x - trunkW / 2 + 1, baseY - trunkH, Math.max(1, trunkW - 3), trunkH);
+    // 多层叶团（从上到下渐变）
+    ctx.fillStyle = COL.forest_leafDk;
+    pixelBlob(x, baseY - trunkH - leafR * 0.4, leafR * 1.1, leafR * 0.7);
+    ctx.fillStyle = COL.forest_leaf;
+    pixelBlob(x - leafR * 0.4, baseY - trunkH - leafR * 0.2, leafR * 0.9, leafR * 0.7);
+    pixelBlob(x + leafR * 0.4, baseY - trunkH - leafR * 0.2, leafR * 0.9, leafR * 0.7);
+    pixelBlob(x, baseY - trunkH - leafR * 0.8, leafR * 0.9, leafR * 0.7);
+    ctx.fillStyle = COL.forest_leafHi;
+    pixelBlob(x - leafR * 0.2, baseY - trunkH - leafR * 0.7, leafR * 0.4, leafR * 0.4);
+    pixelBlob(x + leafR * 0.5, baseY - trunkH - leafR * 0.4, leafR * 0.3, leafR * 0.3);
+  }
+
+  function pixelBlob(cx, cy, rw, rh) {
+    // 像素风的椭圆“叶团”：用 3 个矩形堆出弧形
+    const w = Math.max(2, Math.round(rw * 2));
+    const h = Math.max(2, Math.round(rh * 2));
+    ctx.fillRect((cx - w / 2) | 0, (cy - h / 2 + h * 0.15) | 0, w, Math.max(1, Math.round(h * 0.7)));
+    ctx.fillRect((cx - w * 0.35) | 0, (cy - h / 2) | 0, Math.round(w * 0.7), Math.max(1, Math.round(h * 0.4)));
+    ctx.fillRect((cx - w * 0.45) | 0, (cy - h / 2 + h * 0.55) | 0, Math.round(w * 0.9), Math.max(1, Math.round(h * 0.35)));
+  }
+
+  function drawForestGround() {
+    const g = ctx.createLinearGradient(0, CFG.HORIZON_Y, 0, CFG.H);
+    g.addColorStop(0, COL.forest_g1); g.addColorStop(1, COL.forest_g2);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, CFG.HORIZON_Y, CFG.W, CFG.H - CFG.HORIZON_Y);
+    drawPerspectiveGrid('rgba(0,0,0,0.18)', 'rgba(0,0,0,0.13)');
+    // 苔藓斑块
+    drawClumps(COL.forest_mossPatch);
+    // 蘑菇 + 蕨类（基于 cameraX 哈希定位）
+    const startW = (cameraX - 80) | 0;
+    const endW   = (cameraX + CFG.W + 80) | 0;
+    const step = 110;
+    const sx0 = startW - (((startW % step) + step) % step);
+    for (let wx = sx0; wx < endW; wx += step) {
+      const seed = ((wx * 2654435761) ^ 0xabcdef) >>> 0;
+      if ((seed & 3) === 0) {
+        // 蘑菇
+        const d = CFG.DEPTH_MIN + ((seed >> 5) % 1000) / 1000 * CFG.DEPTH_MAX;
+        const sx = wx - cameraX + ((seed >> 11) % 30);
+        const sy = depthToScreenY(d);
+        const sc = depthToScale(d);
+        ctx.fillStyle = COL.forest_mushroomStem;
+        ctx.fillRect(sx | 0, (sy - 3 * sc) | 0, Math.max(1, 2 * sc), Math.max(1, 3 * sc));
+        ctx.fillStyle = COL.forest_mushroomCap;
+        ctx.fillRect((sx - sc) | 0, (sy - 5 * sc) | 0, Math.max(2, 4 * sc), Math.max(1, 2 * sc));
+        ctx.fillStyle = '#fff8c0';
+        ctx.fillRect((sx + 0.3 * sc) | 0, (sy - 4.4 * sc) | 0, Math.max(1, 0.6 * sc), Math.max(1, 0.5 * sc));
+      } else if ((seed & 3) === 1) {
+        // 蕨叶丛
+        const d = CFG.DEPTH_MIN + ((seed >> 9) % 1000) / 1000 * CFG.DEPTH_MAX;
+        const sx = wx - cameraX + ((seed >> 17) % 50);
+        const sy = depthToScreenY(d);
+        const sc = depthToScale(d);
+        ctx.fillStyle = COL.forest_fern;
+        ctx.fillRect(sx | 0, (sy - 5 * sc) | 0, Math.max(1, 0.8 * sc), Math.max(2, 5 * sc));
+        ctx.fillRect((sx - 2 * sc) | 0, (sy - 4 * sc) | 0, Math.max(1, 1.4 * sc), Math.max(1, 1 * sc));
+        ctx.fillRect((sx + 1.5 * sc) | 0, (sy - 4 * sc) | 0, Math.max(1, 1.4 * sc), Math.max(1, 1 * sc));
+        ctx.fillRect((sx - 2.5 * sc) | 0, (sy - 2.5 * sc) | 0, Math.max(1, 1.6 * sc), Math.max(1, 1 * sc));
+        ctx.fillRect((sx + 1.8 * sc) | 0, (sy - 2.5 * sc) | 0, Math.max(1, 1.6 * sc), Math.max(1, 1 * sc));
+      }
+    }
   }
 
   // ── Cave 关卡 ──────────────────────────────

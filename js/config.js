@@ -24,8 +24,8 @@ var CFG = {
 
 var STAGES = [
   {
-    name: 'GRASSLAND', subtitle: '草原 · 第一关',
-    bg: 'grass', tier: 1,
+    name: 'FOREST', subtitle: '森林 · 第一关',
+    bg: 'forest', tier: 1,
     enemies: ['zombie', 'skeleton', 'creeper'],
     enemyMix: [0.5, 0.3, 0.2],
     killGoal: 25,
@@ -191,6 +191,19 @@ var COL = {
   grass_mtnF: '#5e7790', grass_mtnN: '#48627a',
   grass_tree: '#2f5a36',
   grass_g1: '#5fa84c', grass_g2: '#86c46c',
+  // 第一关：森林（密林、深绿、苔藓地、蘑菇）
+  forest_sky1: '#4a6e6a', forest_sky2: '#8ab6a8',
+  forest_sunBeam: 'rgba(220,255,200,0.18)',
+  forest_canopy1: '#0e2018', forest_canopy2: '#16341f',
+  forest_mtnF: '#1c3a28', forest_mtnN: '#0e2218',
+  forest_trunk: '#3a2410', forest_trunkDk: '#1f1208',
+  forest_leaf: '#1f5a2a', forest_leafHi: '#3d8a45', forest_leafDk: '#143a1c',
+  forest_bush: '#244a26',
+  forest_fern: '#2f6a35',
+  forest_g1: '#2a5a2d', forest_g2: '#3f7a3a',
+  forest_mossPatch: '#5a8a3a',
+  forest_mushroomCap: '#a83a2a', forest_mushroomStem: '#e8d8b0',
+  forest_fog: 'rgba(180,210,190,0.14)',
   cave_sky1: '#1a1828', cave_sky2: '#3a3550',
   cave_torch: '#ffaa44',
   cave_rock1: '#3d3a4a', cave_rock2: '#26242f',
@@ -331,8 +344,11 @@ var PAL = {
     glow: '#3aa3ff', glow2: '#ff66cc',
   },
   enderDragon: {
-    body: '#0a0420', bodyDk: '#000010', wing: '#1a0838', wingDk: '#000010',
-    bone: '#1a0a2a', glow: '#c87ef0', glow2: '#7a3aff',
+    body: '#15101a', bodyDk: '#070409', bodyMid: '#241830',
+    wing: '#1a0e26', wingDk: '#0a0414', wingBone: '#2a1a3a',
+    bone: '#cfc4b2', boneDk: '#7d7460',
+    mouth: '#1a0010', tooth: '#f1eadc',
+    glow: '#d666ff', glow2: '#7a3aff', eye: '#ff5cff',
   },
   shulker: {
     shell: '#9a4ac8', shellDk: '#5a2080', gap: '#1a0830',

@@ -550,47 +550,142 @@ var Sprites = {
 
   enderDragon(frame) {
     var p = PAL.enderDragon;
-    var flap = Math.sin(frame * 1.8) * 3;
-    var hv = Math.sin(frame * 0.5) * 1.5;
+    var flap = Math.sin(frame * 2.2) * 4;     // 翅膀上下扇动
+    var flapR = Math.sin(frame * 2.2 + Math.PI) * 4;
+    var bob = Math.sin(frame * 0.7) * 1.2;    // 整体气浮
+    var jaw = (Math.sin(frame * 1.1) * 0.5 + 0.5) * 1.2; // 龙嘴张合
+    var tailSway = Math.sin(frame * 1.4) * 1.6;
     var out = [];
-    // massive torso
-    out.push({ ox: -5, oy: -9 + hv, w: 10, h: 7, color: p.body });
-    out.push({ ox: -5, oy: -9 + hv, w: 2, h: 7, color: p.bodyDk });
-    out.push({ ox: 3, oy: -9 + hv, w: 2, h: 7, color: p.bodyDk });
-    // bone ridges along spine
-    out.push({ ox: -3, oy: -10 + hv, w: 1, h: 1, color: p.bone });
-    out.push({ ox: -1, oy: -10.5 + hv, w: 1, h: 1.5, color: p.bone });
-    out.push({ ox: 1, oy: -10 + hv, w: 1, h: 1, color: p.bone });
-    out.push({ ox: 3, oy: -9.5 + hv, w: 0.8, h: 0.8, color: p.bone });
-    // wings (enormous)
-    out.push({ ox: 5, oy: -11 + flap + hv, w: 10, h: 5, color: p.wing });
-    out.push({ ox: -15, oy: -11 - flap + hv, w: 10, h: 5, color: p.wing });
-    // wing bone structure
-    out.push({ ox: 5, oy: -11 + flap + hv, w: 10, h: 0.8, color: p.bone });
-    out.push({ ox: -15, oy: -11 - flap + hv, w: 10, h: 0.8, color: p.bone });
-    // wing membrane dark
-    out.push({ ox: 8, oy: -9 + flap + hv, w: 6, h: 3, color: p.wingDk });
-    out.push({ ox: -14, oy: -9 - flap + hv, w: 6, h: 3, color: p.wingDk });
-    // head (large, angular)
-    out.push({ ox: -3.5, oy: -16 + hv, w: 7, h: 7, color: p.body });
-    out.push({ ox: -3.5, oy: -16 + hv, w: 1.5, h: 7, color: p.bodyDk });
-    // jaw
-    out.push({ ox: -3, oy: -11 + hv, w: 6, h: 2, color: p.bodyDk });
-    // horns (tall)
-    out.push({ ox: -3.5, oy: -19 + hv, w: 1, h: 4, color: p.bone });
-    out.push({ ox: 2.5, oy: -19 + hv, w: 1, h: 4, color: p.bone });
-    out.push({ ox: -3.5, oy: -19 + hv, w: 1, h: 1, color: p.bodyDk });
-    out.push({ ox: 2.5, oy: -19 + hv, w: 1, h: 1, color: p.bodyDk });
-    // eyes (glowing purple)
-    out.push({ ox: -2.5, oy: -14 + hv, w: 1.5, h: 1, color: p.glow });
-    out.push({ ox: 1, oy: -14 + hv, w: 1.5, h: 1, color: p.glow });
-    // glow accents on body
-    out.push({ ox: -2, oy: -12 + hv, w: 4, h: 0.5, color: p.glow2 });
-    out.push({ ox: -3, oy: -6 + hv, w: 6, h: 0.5, color: p.glow2 });
-    // tail (long, segmented)
-    out.push({ ox: -2, oy: -2 + hv, w: 4, h: 2, color: p.bodyDk });
-    out.push({ ox: -1.5, oy: 0 + hv, w: 3, h: 1.5, color: p.body });
-    out.push({ ox: -1, oy: 1.5 + hv, w: 2, h: 1, color: p.bodyDk });
+
+    // ── 双翅（背景层：先画远翅，再画近翅）──
+    // 后翅（飘在身后）：长方形 + 外膜 + 骨指
+    out.push({ ox: -16, oy: -10 - flapR + bob, w: 11, h: 2, color: p.wingBone });   // 翅膀顶骨
+    out.push({ ox: -16, oy: -8 - flapR + bob, w: 11, h: 6, color: p.wingDk });
+    out.push({ ox: -14, oy: -3 - flapR * 0.8 + bob, w: 9, h: 2, color: p.wing });   // 下沿
+    // 翅膀“骨指”斜伸
+    out.push({ ox: -16, oy: -10 - flapR + bob, w: 1.2, h: 8, color: p.wingBone });
+    out.push({ ox: -13, oy: -10 - flapR + bob, w: 1, h: 7.5, color: p.wingBone });
+    out.push({ ox: -10, oy: -10 - flapR + bob, w: 1, h: 7, color: p.wingBone });
+    out.push({ ox: -7, oy: -10 - flapR + bob, w: 1, h: 6, color: p.wingBone });
+
+    // ── 长尾（从身体后方向斜下延伸，分段细化）──
+    var tailSegs = 6;
+    for (var ti = 0; ti < tailSegs; ti++) {
+      var tx = -3 - ti * 1.7;
+      var ty = 1 + ti * 0.55 + tailSway * (ti / tailSegs);
+      var tw = 2.4 - ti * 0.3;
+      var th = 1.6 - ti * 0.15;
+      out.push({ ox: tx, oy: ty + bob, w: tw, h: th, color: ti % 2 === 0 ? p.body : p.bodyMid });
+      // 背上骨刺
+      if (ti < tailSegs - 1) {
+        out.push({ ox: tx + tw * 0.4, oy: ty + bob - 0.6, w: 0.5, h: 0.6, color: p.bone });
+      }
+    }
+    // 尾尖箭头骨刺（两片）
+    var tipX = -3 - tailSegs * 1.7 + 0.3;
+    var tipY = 1 + tailSegs * 0.55 + tailSway + bob;
+    out.push({ ox: tipX - 0.8, oy: tipY - 0.6, w: 1.4, h: 0.5, color: p.bone });
+    out.push({ ox: tipX - 1.6, oy: tipY - 1.4, w: 0.6, h: 1.4, color: p.bone });
+    out.push({ ox: tipX - 1.6, oy: tipY + 0.4, w: 0.6, h: 1.4, color: p.bone });
+
+    // ── 主躯干（梭形，腹部浅一档）──
+    out.push({ ox: -4, oy: -7 + bob, w: 9, h: 7, color: p.body });
+    out.push({ ox: -4, oy: -7 + bob, w: 9, h: 1, color: p.bodyDk });    // 背顶暗
+    out.push({ ox: -4, oy: -1 + bob, w: 9, h: 1, color: p.bodyDk });    // 腹底暗
+    out.push({ ox: -3.5, oy: -4 + bob, w: 8, h: 2, color: p.bodyMid }); // 腹部高光
+    // 背脊一排骨刺
+    out.push({ ox: -3.5, oy: -8 + bob, w: 0.6, h: 1.2, color: p.bone });
+    out.push({ ox: -2,   oy: -8.4 + bob, w: 0.6, h: 1.4, color: p.bone });
+    out.push({ ox: -0.5, oy: -8.6 + bob, w: 0.6, h: 1.6, color: p.bone });
+    out.push({ ox: 1,    oy: -8.4 + bob, w: 0.6, h: 1.4, color: p.bone });
+    out.push({ ox: 2.5,  oy: -8 + bob, w: 0.6, h: 1.2, color: p.bone });
+
+    // ── 小后腿（仅露趾端，悬于身下）──
+    out.push({ ox: -2.5, oy: 0 + bob, w: 1.8, h: 1.6, color: p.bodyDk });
+    out.push({ ox: -2.6, oy: 1.4 + bob, w: 2.2, h: 0.7, color: p.bodyDk });
+    out.push({ ox: -2.6, oy: 1.6 + bob, w: 0.6, h: 0.6, color: p.bone });
+    out.push({ ox: -1.4, oy: 1.6 + bob, w: 0.6, h: 0.6, color: p.bone });
+    // 前爪
+    out.push({ ox: 2.2, oy: -0.4 + bob, w: 1.6, h: 1.6, color: p.bodyDk });
+    out.push({ ox: 2,   oy: 1 + bob, w: 2, h: 0.7, color: p.bodyDk });
+    out.push({ ox: 2,   oy: 1.2 + bob, w: 0.6, h: 0.6, color: p.bone });
+    out.push({ ox: 3.2, oy: 1.2 + bob, w: 0.6, h: 0.6, color: p.bone });
+
+    // ── 长脖子（S 形向前上方延伸）──
+    // 颈段 5 节，由身体向头部斜上递进
+    var neckPts = [
+      { x: 3.5, y: -7 },
+      { x: 4.5, y: -9 },
+      { x: 5.4, y: -11 },
+      { x: 6.3, y: -12.5 },
+      { x: 7.2, y: -13.6 },
+    ];
+    for (var ni = 0; ni < neckPts.length; ni++) {
+      var np = neckPts[ni];
+      var nw = 3.2 - ni * 0.3;
+      var nh = 2.6 - ni * 0.15;
+      out.push({ ox: np.x - nw / 2, oy: np.y + bob, w: nw, h: nh, color: ni % 2 === 0 ? p.body : p.bodyMid });
+      out.push({ ox: np.x - nw / 2, oy: np.y + bob, w: nw, h: 0.6, color: p.bodyDk });
+      // 颈脊骨刺
+      out.push({ ox: np.x - 0.3, oy: np.y - 0.7 + bob, w: 0.5, h: 0.8, color: p.bone });
+    }
+
+    // ── 龙头（朝前上方，长方形长吻）──
+    // 头颅基座
+    out.push({ ox: 7.5, oy: -16 + bob, w: 5.5, h: 4.2, color: p.body });
+    out.push({ ox: 7.5, oy: -16 + bob, w: 5.5, h: 0.7, color: p.bodyDk });
+    out.push({ ox: 7.5, oy: -12.5 + bob, w: 5.5, h: 0.7, color: p.bodyDk });
+    out.push({ ox: 12, oy: -15.5 + bob, w: 1, h: 3.5, color: p.bodyMid });
+    // 长吻 / 上颌（向右前伸）
+    out.push({ ox: 12, oy: -13.4 + bob, w: 4.5, h: 2.0, color: p.body });
+    out.push({ ox: 12, oy: -13.4 + bob, w: 4.5, h: 0.6, color: p.bodyDk });
+    out.push({ ox: 13, oy: -11.6 + bob, w: 3.5, h: 0.5, color: p.bodyDk });
+    // 上颌牙齿
+    out.push({ ox: 13, oy: -11.4 + bob, w: 0.5, h: 0.8, color: p.tooth });
+    out.push({ ox: 14, oy: -11.4 + bob, w: 0.4, h: 1.0, color: p.tooth });
+    out.push({ ox: 15.1, oy: -11.4 + bob, w: 0.5, h: 0.8, color: p.tooth });
+    // 嘴内
+    out.push({ ox: 12.2, oy: -11.4 + bob + jaw * 0.2, w: 3.6, h: 0.6, color: p.mouth });
+    // 下颌（随动画张合）
+    out.push({ ox: 12, oy: -11.0 + bob + jaw, w: 4.2, h: 1.4, color: p.bodyDk });
+    out.push({ ox: 12, oy: -10.6 + bob + jaw, w: 4.2, h: 0.5, color: p.body });
+    // 下颌牙齿
+    out.push({ ox: 12.6, oy: -11.4 + bob + jaw, w: 0.4, h: 0.7, color: p.tooth });
+    out.push({ ox: 13.7, oy: -11.4 + bob + jaw, w: 0.4, h: 0.7, color: p.tooth });
+    out.push({ ox: 14.9, oy: -11.4 + bob + jaw, w: 0.4, h: 0.7, color: p.tooth });
+
+    // 眼睛（亮品红，醒目大眼）
+    out.push({ ox: 9.6, oy: -15 + bob, w: 1.6, h: 1.2, color: p.eye });
+    out.push({ ox: 9.9, oy: -14.7 + bob, w: 0.7, h: 0.5, color: '#ffffff' });
+    // 眉骨阴影
+    out.push({ ox: 9.4, oy: -15.5 + bob, w: 2.2, h: 0.5, color: p.bodyDk });
+    // 头顶两根弯角
+    out.push({ ox: 7.8, oy: -19 + bob, w: 1.0, h: 3.5, color: p.bone });
+    out.push({ ox: 8.2, oy: -19.3 + bob, w: 0.8, h: 1.0, color: p.boneDk });
+    out.push({ ox: 11, oy: -18.6 + bob, w: 1.0, h: 3.2, color: p.bone });
+    out.push({ ox: 11.4, oy: -18.9 + bob, w: 0.7, h: 0.9, color: p.boneDk });
+    // 颊侧小角 / 颌骨突起
+    out.push({ ox: 11.5, oy: -13.2 + bob, w: 0.8, h: 1.0, color: p.bone });
+
+    // 龙息粒子（嘴前小气流）
+    var br = (Math.sin(frame * 4) * 0.5 + 0.5);
+    if (br > 0.6) {
+      out.push({ ox: 16.4, oy: -11.0 + bob + jaw * 0.5, w: 1.2, h: 0.6, color: p.glow });
+      out.push({ ox: 17.8, oy: -11.2 + bob + jaw * 0.5, w: 0.8, h: 0.4, color: p.glow2 });
+    }
+
+    // ── 近翅（前景层：覆盖身体一部分）──
+    out.push({ ox: 5, oy: -11 + flap + bob, w: 12, h: 2, color: p.wingBone });
+    out.push({ ox: 5, oy: -9 + flap + bob, w: 12, h: 7, color: p.wing });
+    out.push({ ox: 7, oy: -3 + flap * 0.8 + bob, w: 10, h: 2, color: p.wingDk });
+    // 翅膀骨指
+    out.push({ ox: 5, oy: -11 + flap + bob, w: 1.2, h: 9, color: p.wingBone });
+    out.push({ ox: 8, oy: -11 + flap + bob, w: 1, h: 8.5, color: p.wingBone });
+    out.push({ ox: 11, oy: -11 + flap + bob, w: 1, h: 8, color: p.wingBone });
+    out.push({ ox: 14, oy: -11 + flap + bob, w: 1, h: 7, color: p.wingBone });
+    // 翅膀边缘磨损（暗纹）
+    out.push({ ox: 16.8, oy: -8 + flap + bob, w: 0.4, h: 4, color: p.bodyDk });
+
     return out;
   },
 

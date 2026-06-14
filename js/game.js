@@ -395,15 +395,8 @@ function drawPlayer() {
     _drawSteveFallback(sx, sy, sc, Player.facing < 0, Player.y);
   }
 
-  // armor overlay
-  if (Player.armor) {
-    var a = ARMORS[Player.armor];
-    var t = CFG.TILE * sc;
-    ctx.fillStyle = Renderer.shade(a.color, Renderer.depthShade(Player.y));
-    ctx.fillRect((sx - 1.7 * t) | 0, (sy - 6.8 * t) | 0, Math.ceil(3.4 * t), Math.ceil(3.6 * t));
-    ctx.fillStyle = Renderer.shade(a.color, Renderer.depthShade(Player.y) * 1.3);
-    ctx.fillRect((sx - 1.7 * t) | 0, (sy - 6.8 * t) | 0, Math.ceil(3.4 * t), Math.ceil(0.4 * t));
-  }
+  // 护甲不再在角色身上叠加色块（避免破坏角色形象）；
+  // 装备状态仍通过左上角 HUD 的护甲指示器显示。
   ctx.globalAlpha = 1;
 }
 
@@ -964,23 +957,49 @@ function drawWeaponStrip() {
 }
 
 // ════════════════════════════════════════════════════════════
-// BOSS BAR
+// BOSS BAR — 与主角同款红心显示（满/半/空，复用 drawHeart）
 // ════════════════════════════════════════════════════════════
 
 function drawBossBar(e) {
-  var bw = 480, bh = 18;
-  var bx = (CFG.W - bw) / 2, by = CFG.H - 50;
-  ctx.fillStyle = '#000'; ctx.fillRect(bx - 3, by - 18, bw + 6, bh + 22);
-  ctx.fillStyle = '#1a0010'; ctx.fillRect(bx, by, bw, bh);
-  var g = ctx.createLinearGradient(bx, by, bx, by + bh);
-  g.addColorStop(0, '#ff6060'); g.addColorStop(1, '#700000');
-  ctx.fillStyle = g;
-  ctx.fillRect(bx, by, bw * clamp(e.hp / e.hpMax, 0, 1), bh);
+  // 10 颗红心（每颗 = 1/10 满血，含半颗）—— 与主角血条同款
+  var heartCount = 10;
+  var hpPerHalf = e.hpMax / (heartCount * 2);
+  var fullHearts = Math.floor(e.hp / (hpPerHalf * 2));
+  var hasHalf = (e.hp - fullHearts * hpPerHalf * 2) >= hpPerHalf;
+  if (e.hp > 0 && fullHearts === 0 && !hasHalf) hasHalf = true; // 残血至少显示半颗
+
+  // BOSS 用稍大一号的红心（×2 缩放），与主角的小红心做出层级区分
+  var scale = 2;
+  var heartW = 13 * scale + 2;   // 单颗占位（含间隙）
+  var totalW = heartCount * heartW;
+  var hx0 = (CFG.W - totalW) / 2;
+  var hy0 = CFG.H - 56;
+
+  // 半透明衬底，确保红心在亮场景里清晰
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.fillRect(hx0 - 14, hy0 - 22, totalW + 28, 22 + 10 * scale + 10);
+  ctx.fillStyle = 'rgba(120,0,0,0.18)';
+  ctx.fillRect(hx0 - 14, hy0 - 22, totalW + 28, 4);
+
+  // BOSS 名称
   ctx.font = 'bold 13px "SFMono-Regular","Courier New",monospace';
   ctx.textAlign = 'center';
-  shadowText(e.type.displayName || 'BOSS', CFG.W / 2, by - 4, '#ff8888');
-  shadowText((e.hp | 0) + ' / ' + e.hpMax, CFG.W / 2, by + 13, '#fff');
+  shadowText(e.type.displayName || 'BOSS', CFG.W / 2, hy0 - 6, '#ff8888');
   ctx.textAlign = 'left';
+
+  // 画 10 颗红心 —— 复用主角的 drawHeart（确保完全同款）
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  for (var i = 0; i < heartCount; i++) {
+    var mode = 'empty';
+    if (i < fullHearts) mode = 'full';
+    else if (i === fullHearts && hasHalf) mode = 'half';
+    // 用 setTransform 缩放定位，使 drawHeart 在 (0,0) 处绘制的 13x10 像素艺术放大到 (hx, hy0) 处
+    var hx = hx0 + i * heartW;
+    ctx.setTransform(scale, 0, 0, scale, hx, hy0);
+    drawHeart(0, 0, mode);
+  }
+  ctx.restore();
 }
 
 // ════════════════════════════════════════════════════════════
