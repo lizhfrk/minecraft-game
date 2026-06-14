@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# CodeGraph
+.codegraph/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+npm-debug.log*

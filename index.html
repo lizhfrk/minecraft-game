@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>MineCrasher — 2.5D 像素清关 · 三角色可选</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #0a0a14;
+    color: #ddd;
+    font-family: "SFMono-Regular", "Menlo", "Courier New", monospace;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #wrap { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+  #game {
+    display: block;
+    width: min(100vw, 100vh * 16 / 9);
+    height: min(100vh, 100vw * 9 / 16);
+    background: #000;
+    box-shadow: 0 0 80px rgba(80,140,255,0.22), 0 0 0 1px rgba(255,255,255,0.04);
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: crosshair;
+  }
+  #help {
+    position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%);
+    font-size: 11px; color: #6a7a8a; text-shadow: 1px 1px 0 #000;
+    pointer-events: none; letter-spacing: 0.04em; text-align: center;
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game" width="960" height="540"></canvas></div>
+<div id="help">移动 WASD · 攻击 鼠标左键/空格 · 切换武器 Q 或 1/2/3 · 大招 E · 暂停 P · 重开 R</div>
+<script>
+var cv = document.getElementById('game');
+var ctx = cv.getContext('2d', { alpha: false });
+ctx.imageSmoothingEnabled = false;
+var _t = Date.now();
+var _scripts = ['config','utils','renderer','sprites','input','entities','drops','projectiles','effects','combat','pets','stage','ui','bgm','game'];
+for (var _i = 0; _i < _scripts.length; _i++) {
+  var _s = document.createElement('script');
+  _s.src = 'js/' + _scripts[_i] + '.js?' + _t;
+  _s.async = false;
+  document.body.appendChild(_s);
+}
+</script>
+</body>
+</html>
